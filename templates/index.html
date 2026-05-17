@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gesture Detection System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #000;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .container { position: relative; width: 100vw; height: 100vh; }
+        #video-feed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .top-bar {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            padding: 24px 24px 60px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, transparent 100%);
+        }
+        .system-title {
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 16px;
+        }
+        .gesture-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .tag {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: rgba(255,255,255,0.7);
+            transition: all 0.3s ease;
+        }
+        .tag.active {
+            background: white;
+            color: black;
+            border-color: white;
+        }
+        .center-display {
+            position: absolute;
+            bottom: 140px;
+            left: 24px;
+            right: 24px;
+        }
+        .gesture-text {
+            font-size: 48px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            line-height: 1;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+        }
+        .gesture-text.waiting {
+            font-size: 20px;
+            font-weight: 400;
+            color: rgba(255,255,255,0.4);
+        }
+        .confidence-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .confidence-track {
+            flex: 1;
+            max-width: 200px;
+            height: 3px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .confidence-fill {
+            height: 100%;
+            background: white;
+            border-radius: 999px;
+            transition: width 0.4s ease;
+        }
+        .confidence-label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+        }
+        .bottom-bar {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            padding: 20px 24px 32px;
+            background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 100%);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .features {
+            display: flex;
+            gap: 24px;
+        }
+        .feature {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .feature-label {
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+        }
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: white;
+            animation: blink 2s infinite;
+        }
+        .dot.off { background: rgba(255,255,255,0.2); animation: none; }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        .voice-toggle {
+            background: white;
+            color: black;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .voice-toggle:hover { background: rgba(255,255,255,0.85); }
+        .voice-toggle.off {
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <img id="video-feed" src="/video_feed">
+    <div class="top-bar">
+        <div class="system-title">Gesture Detection System</div>
+        <div class="gesture-tags" id="tags"></div>
+    </div>
+    <div class="center-display">
+        <div class="gesture-text waiting" id="gesture-text">Waiting for gesture...</div>
+        <div class="confidence-row" id="conf-row" style="display:none">
+            <div class="confidence-track">
+                <div class="confidence-fill" id="conf-fill" style="width:0%"></div>
+            </div>
+            <div class="confidence-label" id="conf-label"></div>
+        </div>
+    </div>
+    <div class="bottom-bar">
+        <div class="features">
+            <div class="feature">
+                <div class="dot" id="dot-hand"></div>
+                <div class="feature-label">Hand Tracking</div>
+            </div>
+            <div class="feature">
+                <div class="dot" id="dot-face"></div>
+                <div class="feature-label">Face Detection</div>
+            </div>
+            <div class="feature">
+                <div class="dot" id="dot-voice"></div>
+                <div class="feature-label">Voice Output</div>
+            </div>
+        </div>
+        <button class="voice-toggle" id="voice-btn" onclick="toggleVoice()">🔊 Voice On</button>
+    </div>
+</div>
+<script>
+    let voiceOn = true;
+    let lastSpoken = "";
+
+    function toggleVoice() {
+        voiceOn = !voiceOn;
+        const btn = document.getElementById('voice-btn');
+        const dot = document.getElementById('dot-voice');
+        btn.textContent = voiceOn ? '🔊 Voice On' : '🔇 Voice Off';
+        btn.className = voiceOn ? 'voice-toggle' : 'voice-toggle off';
+        dot.className = voiceOn ? 'dot' : 'dot off';
+    }
+
+    function update() {
+        fetch('/gesture_data')
+            .then(r => r.json())
+            .then(data => {
+                const text = document.getElementById('gesture-text');
+                const fill = document.getElementById('conf-fill');
+                const label = document.getElementById('conf-label');
+                const confRow = document.getElementById('conf-row');
+                const tags = document.getElementById('tags');
+                const dotHand = document.getElementById('dot-hand');
+
+                if (data.gesture) {
+                    text.textContent = data.gesture.replace('_', ' ').toUpperCase();
+                    text.className = 'gesture-text';
+                    fill.style.width = data.confidence + '%';
+                    label.textContent = data.confidence + '%';
+                    confRow.style.display = 'flex';
+                    dotHand.className = 'dot';
+
+                    if (voiceOn && data.gesture !== lastSpoken && data.confidence > 70) {
+                        const u = new SpeechSynthesisUtterance(data.gesture.replace('_', ' '));
+                        u.lang = 'id-ID';
+                        u.rate = 0.9;
+                        speechSynthesis.speak(u);
+                        lastSpoken = data.gesture;
+                    }
+                } else {
+                    text.textContent = 'Waiting for gesture...';
+                    text.className = 'gesture-text waiting';
+                    confRow.style.display = 'none';
+                    dotHand.className = 'dot off';
+                    lastSpoken = "";
+                }
+
+                tags.innerHTML = '';
+                data.history.forEach(g => {
+                    const tag = document.createElement('div');
+                    tag.className = data.gesture === g ? 'tag active' : 'tag';
+                    tag.textContent = g.replace('_', ' ').toUpperCase();
+                    tags.appendChild(tag);
+                });
+            });
+    }
+
+    setInterval(update, 300);
+</script>
+</body>
+</html>

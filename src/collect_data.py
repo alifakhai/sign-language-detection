@@ -4,7 +4,7 @@ import os
 from cvzone.HandTrackingModule import HandDetector
 from cvzone.FaceDetectionModule import FaceDetector
 
-GESTURES = ["halo", "tolong", "terima_kasih", "maaf", "tidak_mengerti"]
+GESTURES = ["halo"]
 DATASET_SIZE = 60
 DATA_PATH = "data"
 

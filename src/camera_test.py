@@ -14,6 +14,8 @@ while True:
         print("Error: Cannot read frame")
         break
     
+    frame = cv2.flip(frame, 1)
+    
     cv2.imshow("Camera Test", frame)
     
     if cv2.waitKey(1) & 0xFF == ord('q'):

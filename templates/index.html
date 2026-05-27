@@ -13,177 +13,209 @@
             height: 100vh;
             overflow: hidden;
         }
-        .container { position: relative; width: 100vw; height: 100vh; }
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
         #video-feed {
+            position: absolute;
+            top: 0; left: 0;
             width: 100%;
             height: 100%;
             object-fit: cover;
         }
+        .glass {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 20px;
+        }
         .top-bar {
             position: absolute;
-            top: 0; left: 0; right: 0;
-            padding: 24px 24px 60px;
-            background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, transparent 100%);
-        }
-        .system-title {
-            font-size: 11px;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.5);
-            margin-bottom: 16px;
-        }
-        .gesture-tags {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .tag {
-            padding: 6px 14px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 600;
-            letter-spacing: 1px;
-            background: rgba(255,255,255,0.12);
-            border: 1px solid rgba(255,255,255,0.15);
-            color: rgba(255,255,255,0.7);
-            transition: all 0.3s ease;
-        }
-        .tag.active {
-            background: white;
-            color: black;
-            border-color: white;
-        }
-        .center-display {
-            position: absolute;
-            bottom: 140px;
-            left: 24px;
+            top: 24px;
             right: 24px;
-        }
-        .gesture-text {
-            font-size: 48px;
-            font-weight: 700;
-            letter-spacing: -1px;
-            line-height: 1;
-            text-shadow: 0 2px 20px rgba(0,0,0,0.5);
-        }
-        .gesture-text.waiting {
-            font-size: 20px;
-            font-weight: 400;
-            color: rgba(255,255,255,0.4);
-        }
-        .confidence-row {
             display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-top: 10px;
-        }
-        .confidence-track {
-            flex: 1;
-            max-width: 200px;
-            height: 3px;
-            background: rgba(255,255,255,0.2);
-            border-radius: 999px;
-            overflow: hidden;
-        }
-        .confidence-fill {
-            height: 100%;
-            background: white;
-            border-radius: 999px;
-            transition: width 0.4s ease;
-        }
-        .confidence-label {
-            font-size: 12px;
-            color: rgba(255,255,255,0.5);
-        }
-        .bottom-bar {
-            position: absolute;
-            bottom: 0; left: 0; right: 0;
-            padding: 20px 24px 32px;
-            background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 100%);
-            display: flex;
-            justify-content: space-between;
+            gap: 10px;
             align-items: center;
         }
-        .features {
+        .status-pill {
             display: flex;
-            gap: 24px;
-        }
-        .feature {
-            display: flex;
-            flex-direction: column;
             align-items: center;
-            gap: 6px;
-        }
-        .feature-label {
-            font-size: 10px;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.4);
+            gap: 8px;
+            padding: 8px 16px;
+            font-size: 11px;
+            color: rgba(255,255,255,0.6);
+            letter-spacing: 1px;
         }
         .dot {
             width: 6px;
             height: 6px;
             border-radius: 50%;
-            background: white;
+            background: #4ade80;
             animation: blink 2s infinite;
         }
-        .dot.off { background: rgba(255,255,255,0.2); animation: none; }
+        .dot.off {
+            background: rgba(255,255,255,0.2);
+            animation: none;
+        }
         @keyframes blink {
             0%, 100% { opacity: 1; }
             50% { opacity: 0.3; }
         }
-        .voice-toggle {
+        .history-row {
+            position: absolute;
+            top: 80px;
+            left: 24px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            max-width: 50%;
+        }
+        .tag {
+            padding: 5px 12px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: rgba(255,255,255,0.5);
+            transition: all 0.3s;
+        }
+        .tag.active {
+            background: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.4);
+            color: white;
+        }
+        .gesture-card {
+            position: absolute;
+            bottom: 100px;
+            left: 24px;
+            padding: 24px 32px;
+            min-width: 220px;
+        }
+        .gesture-label {
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 8px;
+        }
+        .gesture-text {
+            font-size: 64px;
+            font-weight: 700;
+            letter-spacing: -2px;
+            line-height: 1;
+            color: white;
+        }
+        .gesture-text.waiting {
+            font-size: 16px;
+            font-weight: 400;
+            color: rgba(255,255,255,0.3);
+            letter-spacing: 0;
+        }
+        .confidence-bar-wrap {
+            margin-top: 12px;
+            height: 3px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .confidence-bar-fill {
+            height: 100%;
             background: white;
+            border-radius: 99px;
+            transition: width 0.4s ease;
+        }
+        .confidence-label {
+            margin-top: 6px;
+            font-size: 11px;
+            color: rgba(255,255,255,0.4);
+        }
+        .bottom-bar {
+            position: absolute;
+            bottom: 24px;
+            left: 24px;
+            right: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 20px;
+        }
+        .features {
+            display: flex;
+            gap: 20px;
+        }
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+        }
+        .voice-btn {
+            background: rgba(255,255,255,0.9);
             color: black;
             border: none;
             padding: 10px 20px;
-            border-radius: 999px;
-            font-size: 13px;
+            border-radius: 99px;
+            font-size: 12px;
             font-weight: 600;
             cursor: pointer;
+            pointer-events: all;
             transition: all 0.2s;
         }
-        .voice-toggle:hover { background: rgba(255,255,255,0.85); }
-        .voice-toggle.off {
-            background: rgba(255,255,255,0.15);
-            color: white;
+        .voice-btn.off {
+            background: rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.5);
         }
     </style>
 </head>
 <body>
 <div class="container">
-    <img id="video-feed" src="/video_feed">
+    <img id="video-feed" src="/video_feed" onerror="setTimeout(()=>this.src='/video_feed',1000)">
+
     <div class="top-bar">
-        <div class="system-title">Gesture Detection System</div>
-        <div class="gesture-tags" id="tags"></div>
-    </div>
-    <div class="center-display">
-        <div class="gesture-text waiting" id="gesture-text">Waiting for gesture...</div>
-        <div class="confidence-row" id="conf-row" style="display:none">
-            <div class="confidence-track">
-                <div class="confidence-fill" id="conf-fill" style="width:0%"></div>
-            </div>
-            <div class="confidence-label" id="conf-label"></div>
+        <div class="glass status-pill">
+            <div class="dot"></div>
+            Live
         </div>
     </div>
-    <div class="bottom-bar">
+
+    <div class="history-row" id="history-row"></div>
+
+    <div class="glass gesture-card">
+        <div class="gesture-label">Detected gesture</div>
+        <div class="gesture-text waiting" id="gesture-text">Waiting...</div>
+        <div class="confidence-bar-wrap" id="conf-wrap" style="display:none">
+            <div class="confidence-bar-fill" id="conf-fill" style="width:0%"></div>
+        </div>
+        <div class="confidence-label" id="conf-label"></div>
+    </div>
+
+    <div class="bottom-bar glass">
         <div class="features">
             <div class="feature">
                 <div class="dot" id="dot-hand"></div>
-                <div class="feature-label">Hand Tracking</div>
+                Hand Tracking
             </div>
             <div class="feature">
                 <div class="dot" id="dot-face"></div>
-                <div class="feature-label">Face Detection</div>
+                Face Detection
             </div>
             <div class="feature">
                 <div class="dot" id="dot-voice"></div>
-                <div class="feature-label">Voice Output</div>
+                Voice Output
             </div>
         </div>
-        <button class="voice-toggle" id="voice-btn" onclick="toggleVoice()">🔊 Voice On</button>
+        <button class="voice-btn" id="voice-btn" onclick="toggleVoice()">Voice On</button>
     </div>
 </div>
+
 <script>
     let voiceOn = true;
     let lastSpoken = "";
@@ -192,8 +224,8 @@
         voiceOn = !voiceOn;
         const btn = document.getElementById('voice-btn');
         const dot = document.getElementById('dot-voice');
-        btn.textContent = voiceOn ? '🔊 Voice On' : '🔇 Voice Off';
-        btn.className = voiceOn ? 'voice-toggle' : 'voice-toggle off';
+        btn.textContent = voiceOn ? 'Voice On' : 'Voice Off';
+        btn.className = voiceOn ? 'voice-btn' : 'voice-btn off';
         dot.className = voiceOn ? 'dot' : 'dot off';
     }
 
@@ -204,39 +236,40 @@
                 const text = document.getElementById('gesture-text');
                 const fill = document.getElementById('conf-fill');
                 const label = document.getElementById('conf-label');
-                const confRow = document.getElementById('conf-row');
-                const tags = document.getElementById('tags');
+                const wrap = document.getElementById('conf-wrap');
+                const history = document.getElementById('history-row');
                 const dotHand = document.getElementById('dot-hand');
 
                 if (data.gesture) {
-                    text.textContent = data.gesture.replace('_', ' ').toUpperCase();
+                    text.textContent = data.gesture.toUpperCase();
                     text.className = 'gesture-text';
                     fill.style.width = data.confidence + '%';
                     label.textContent = data.confidence + '%';
-                    confRow.style.display = 'flex';
+                    wrap.style.display = 'block';
                     dotHand.className = 'dot';
 
                     if (voiceOn && data.gesture !== lastSpoken && data.confidence > 70) {
-                        const u = new SpeechSynthesisUtterance(data.gesture.replace('_', ' '));
+                        const u = new SpeechSynthesisUtterance(data.gesture.toLowerCase());
                         u.lang = 'id-ID';
                         u.rate = 0.9;
                         speechSynthesis.speak(u);
                         lastSpoken = data.gesture;
                     }
                 } else {
-                    text.textContent = 'Waiting for gesture...';
+                    text.textContent = 'Waiting...';
                     text.className = 'gesture-text waiting';
-                    confRow.style.display = 'none';
+                    wrap.style.display = 'none';
+                    label.textContent = '';
                     dotHand.className = 'dot off';
-                    lastSpoken = "";
+                    lastSpoken = '';
                 }
 
-                tags.innerHTML = '';
+                history.innerHTML = '';
                 data.history.forEach(g => {
                     const tag = document.createElement('div');
                     tag.className = data.gesture === g ? 'tag active' : 'tag';
-                    tag.textContent = g.replace('_', ' ').toUpperCase();
-                    tags.appendChild(tag);
+                    tag.textContent = g.toUpperCase();
+                    history.appendChild(tag);
                 });
             });
     }

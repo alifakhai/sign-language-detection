@@ -6,7 +6,7 @@ from albumentations import (
     ShiftScaleRotate, GaussNoise, Blur
 )
 
-DATA_PATH = "data/Citra BISINDO"
+DATA_PATH = "data/my_dataset"
 AUGMENT_PER_IMAGE = 15
 
 transform = Compose([

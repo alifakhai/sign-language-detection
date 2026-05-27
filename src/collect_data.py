@@ -4,9 +4,9 @@ import os
 from cvzone.HandTrackingModule import HandDetector
 from cvzone.FaceDetectionModule import FaceDetector
 
-GESTURES = ["halo"]
-DATASET_SIZE = 60
-DATA_PATH = "data"
+GESTURES = ["K"]
+DATASET_SIZE = 50
+DATA_PATH = "data/my_dataset"
 
 for gesture in GESTURES:
     os.makedirs(os.path.join(DATA_PATH, gesture), exist_ok=True)

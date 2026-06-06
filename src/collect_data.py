@@ -4,8 +4,8 @@ import os
 from cvzone.HandTrackingModule import HandDetector
 from cvzone.FaceDetectionModule import FaceDetector
 
-GESTURES = ["K"]
-DATASET_SIZE = 50
+DATASET_SIZE = 200
+GESTURES = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"]
 DATA_PATH = "data/my_dataset"
 
 for gesture in GESTURES:

@@ -31,7 +31,10 @@ for idx, gesture in enumerate(sorted(os.listdir(DATA_PATH))):
             hand = hands[0]
             lm = np.array(hand["lmList"])
             base = lm[0]
-            landmarks = (lm - base).flatten()
+            lm_normalized = lm - base
+            scale = np.max(np.abs(lm_normalized)) + 1e-6
+            lm_normalized = lm_normalized / scale
+            landmarks = lm_normalized.flatten()
             data.append(landmarks)
             labels.append(idx)
 
@@ -44,7 +47,7 @@ labels = np.array(labels)
 X_train, X_test, y_train, y_test = train_test_split(data, labels, test_size=0.2, random_state=42)
 
 print("Training model...")
-model = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1)
+model = RandomForestClassifier(n_estimators=300, random_state=42, n_jobs=-1)
 model.fit(X_train, y_train)
 
 y_pred = model.predict(X_test)

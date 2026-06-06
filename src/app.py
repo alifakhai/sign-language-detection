@@ -29,13 +29,16 @@ def generate_frames():
         if not success:
             break
         frame = cv2.flip(frame, 1)
-        hands, frame = hand_detector.findHands(frame, flipType=False, draw=True)
+        hands, frame = hand_detector.findHands(frame, flipType=False, draw=True, color=(180, 120, 60))
         # frame, bboxs = face_detector.findFaces(frame)
         if hands:
             for hand in hands:
                 lm = np.array(hand["lmList"])
                 base = lm[0]
-                landmarks = (lm - base).flatten()
+                lm_normalized = lm - base
+                scale = np.max(np.abs(lm_normalized)) + 1e-6
+                lm_normalized = lm_normalized / scale
+                landmarks = lm_normalized.flatten()
                 prediction = model.predict([landmarks])[0]
                 current_confidence = model.predict_proba([landmarks])[0].max() * 100
                 current_gesture = gestures[prediction]

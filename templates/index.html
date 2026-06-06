@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gesture Detection System</title>
+    <title>WOWO-SIGN</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+
         body {
             background: #000;
             color: white;
@@ -13,11 +14,13 @@
             height: 100vh;
             overflow: hidden;
         }
+
         .container {
             position: relative;
             width: 100vw;
             height: 100vh;
         }
+
         #video-feed {
             position: absolute;
             top: 0; left: 0;
@@ -25,45 +28,56 @@
             height: 100%;
             object-fit: cover;
         }
+
         .glass {
-            background: rgba(255,255,255,0.08);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255,255,255,0.15);
-            border-radius: 20px;
+            background: rgba(255,255,255,0.07);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
         }
-        .top-bar {
+
+        /* TOP LEFT — WOWO-SIGN */
+        .brand {
+            position: absolute;
+            top: 24px;
+            left: 24px;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: white;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.4);
+        }
+
+        /* TOP RIGHT — LIVE */
+        .live-pill {
             position: absolute;
             top: 24px;
             right: 24px;
             display: flex;
-            gap: 10px;
             align-items: center;
-        }
-        .status-pill {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            gap: 7px;
             padding: 8px 16px;
             font-size: 11px;
-            color: rgba(255,255,255,0.6);
-            letter-spacing: 1px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.7);
         }
-        .dot {
-            width: 6px;
-            height: 6px;
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
-            background: #4ade80;
-            animation: blink 2s infinite;
+            background: #ff4444;
+            animation: blink 1.5s infinite;
         }
-        .dot.off {
-            background: rgba(255,255,255,0.2);
-            animation: none;
-        }
+
         @keyframes blink {
             0%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
+            50% { opacity: 0.2; }
         }
+
+        /* HISTORY TAGS */
         .history-row {
             position: absolute;
             top: 80px;
@@ -71,107 +85,171 @@
             display: flex;
             gap: 8px;
             flex-wrap: wrap;
-            max-width: 50%;
+            max-width: 55%;
         }
+
         .tag {
-            padding: 5px 12px;
-            border-radius: 99px;
+            padding: 4px 12px;
+            border-radius: 6px;
             font-size: 11px;
             font-weight: 600;
             letter-spacing: 1px;
-            background: rgba(255,255,255,0.08);
-            border: 1px solid rgba(255,255,255,0.12);
-            color: rgba(255,255,255,0.5);
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.45);
             transition: all 0.3s;
         }
+
         .tag.active {
-            background: rgba(255,255,255,0.2);
-            border-color: rgba(255,255,255,0.4);
+            background: rgba(255,255,255,0.18);
+            border-color: rgba(255,255,255,0.35);
             color: white;
         }
+
+        /* BOTTOM LEFT — GESTURE */
         .gesture-card {
             position: absolute;
-            bottom: 100px;
+            bottom: 24px;
             left: 24px;
-            padding: 24px 32px;
-            min-width: 220px;
+            padding: 22px 28px;
         }
+
         .gesture-label {
             font-size: 10px;
             letter-spacing: 2px;
             text-transform: uppercase;
-            color: rgba(255,255,255,0.4);
-            margin-bottom: 8px;
+            color: rgba(255,255,255,0.35);
+            margin-bottom: 6px;
         }
+
         .gesture-text {
-            font-size: 64px;
-            font-weight: 700;
-            letter-spacing: -2px;
+            font-size: 140px;
+            font-weight: 800;
+            letter-spacing: -4px;
             line-height: 1;
             color: white;
+            text-shadow: 0 4px 30px rgba(0,0,0,0.5);
         }
+
         .gesture-text.waiting {
-            font-size: 16px;
+            font-size: 20px;
             font-weight: 400;
             color: rgba(255,255,255,0.3);
             letter-spacing: 0;
         }
-        .confidence-bar-wrap {
+
+        .conf-bar-wrap {
             margin-top: 12px;
-            height: 3px;
-            background: rgba(255,255,255,0.15);
+            height: 2px;
+            background: rgba(255,255,255,0.12);
             border-radius: 99px;
             overflow: hidden;
+            width: 200px;
         }
-        .confidence-bar-fill {
+
+        .conf-bar-fill {
             height: 100%;
             background: white;
             border-radius: 99px;
             transition: width 0.4s ease;
         }
-        .confidence-label {
+
+        .conf-label {
             margin-top: 6px;
             font-size: 11px;
-            color: rgba(255,255,255,0.4);
+            color: rgba(255,255,255,0.35);
         }
-        .bottom-bar {
+
+        /* BOTTOM RIGHT — CONFIDENCE */
+        .stat-card {
             position: absolute;
             bottom: 24px;
-            left: 24px;
             right: 24px;
+            padding: 16px 22px;
+            width: 160px;
+        }
+
+        .stat-label {
+            font-size: 9px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.35);
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+            letter-spacing: -0.5px;
+        }
+
+        .stat-sub {
+            font-size: 10px;
+            color: rgba(255,255,255,0.3);
+            margin-top: 2px;
+        }
+
+        /* BOTTOM CENTER */
+        .bottom-center {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
             display: flex;
-            justify-content: space-between;
+            gap: 8px;
             align-items: center;
-            padding: 14px 20px;
+            padding: 10px 20px;
+            white-space: nowrap;
         }
-        .features {
-            display: flex;
-            gap: 20px;
-        }
+
         .feature {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             font-size: 10px;
             letter-spacing: 1.5px;
             text-transform: uppercase;
             color: rgba(255,255,255,0.4);
         }
+
+        .dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #4ade80;
+            animation: blink 2s infinite;
+        }
+
+        .dot.off {
+            background: rgba(255,255,255,0.2);
+            animation: none;
+        }
+
+        .divider {
+            width: 1px;
+            height: 14px;
+            background: rgba(255,255,255,0.15);
+        }
+
         .voice-btn {
             background: rgba(255,255,255,0.9);
             color: black;
             border: none;
-            padding: 10px 20px;
-            border-radius: 99px;
-            font-size: 12px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 11px;
             font-weight: 600;
             cursor: pointer;
             pointer-events: all;
             transition: all 0.2s;
+            letter-spacing: 0.5px;
+            margin-left: 6px;
         }
+
         .voice-btn.off {
             background: rgba(255,255,255,0.1);
-            color: rgba(255,255,255,0.5);
+            color: rgba(255,255,255,0.4);
         }
     </style>
 </head>
@@ -179,38 +257,45 @@
 <div class="container">
     <img id="video-feed" src="/video_feed" onerror="setTimeout(()=>this.src='/video_feed',1000)">
 
-    <div class="top-bar">
-        <div class="glass status-pill">
-            <div class="dot"></div>
-            Live
-        </div>
+    <!-- TOP LEFT -->
+    <div class="brand">WOWO-SIGN</div>
+
+    <!-- TOP RIGHT -->
+    <div class="glass live-pill">
+        <div class="live-dot"></div>
+        Live
     </div>
 
+    <!-- HISTORY TAGS -->
     <div class="history-row" id="history-row"></div>
 
+    <!-- BOTTOM LEFT — GESTURE -->
     <div class="glass gesture-card">
-        <div class="gesture-label">Detected gesture</div>
+        <div class="gesture-label">Detected Gesture</div>
         <div class="gesture-text waiting" id="gesture-text">Waiting...</div>
-        <div class="confidence-bar-wrap" id="conf-wrap" style="display:none">
-            <div class="confidence-bar-fill" id="conf-fill" style="width:0%"></div>
+        <div class="conf-bar-wrap" id="conf-wrap" style="display:none">
+            <div class="conf-bar-fill" id="conf-fill" style="width:0%"></div>
         </div>
-        <div class="confidence-label" id="conf-label"></div>
+        <div class="conf-label" id="conf-label"></div>
     </div>
 
-    <div class="bottom-bar glass">
-        <div class="features">
-            <div class="feature">
-                <div class="dot" id="dot-hand"></div>
-                Hand Tracking
-            </div>
-            <div class="feature">
-                <div class="dot" id="dot-face"></div>
-                Face Detection
-            </div>
-            <div class="feature">
-                <div class="dot" id="dot-voice"></div>
-                Voice Output
-            </div>
+    <!-- BOTTOM RIGHT — CONFIDENCE -->
+    <div class="glass stat-card">
+        <div class="stat-label">Confidence</div>
+        <div class="stat-value" id="stat-conf">—</div>
+        <div class="stat-sub">Current detection</div>
+    </div>
+
+    <!-- BOTTOM CENTER -->
+    <div class="bottom-center glass">
+        <div class="feature">
+            <div class="dot" id="dot-hand"></div>
+            Hand Tracking
+        </div>
+        <div class="divider"></div>
+        <div class="feature">
+            <div class="dot" id="dot-voice"></div>
+            Voice Output
         </div>
         <button class="voice-btn" id="voice-btn" onclick="toggleVoice()">Voice On</button>
     </div>
@@ -239,6 +324,7 @@
                 const wrap = document.getElementById('conf-wrap');
                 const history = document.getElementById('history-row');
                 const dotHand = document.getElementById('dot-hand');
+                const statConf = document.getElementById('stat-conf');
 
                 if (data.gesture) {
                     text.textContent = data.gesture.toUpperCase();
@@ -247,6 +333,7 @@
                     label.textContent = data.confidence + '%';
                     wrap.style.display = 'block';
                     dotHand.className = 'dot';
+                    statConf.textContent = data.confidence + '%';
 
                     if (voiceOn && data.gesture !== lastSpoken && data.confidence > 70) {
                         const u = new SpeechSynthesisUtterance(data.gesture.toLowerCase());
@@ -261,6 +348,7 @@
                     wrap.style.display = 'none';
                     label.textContent = '';
                     dotHand.className = 'dot off';
+                    statConf.textContent = '—';
                     lastSpoken = '';
                 }
 

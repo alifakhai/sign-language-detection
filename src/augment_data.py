@@ -7,7 +7,7 @@ from albumentations import (
 )
 
 DATA_PATH = "data/my_dataset"
-AUGMENT_PER_IMAGE = 15
+AUGMENT_PER_IMAGE = 5
 
 transform = Compose([
     RandomBrightnessContrast(p=0.5),

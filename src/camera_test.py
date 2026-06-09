@@ -1,7 +1,7 @@
 import cv2
 import sys
 
-cap = cv2.VideoCapture(0)
+cap = cv2.VideoCapture(1)
 
 if not cap.isOpened():
     print("Error: Camera cannot be opened")

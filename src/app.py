@@ -1,9 +1,8 @@
-from flask import Flask, render_template, Response, jsonify
+from flask import Flask, Response, render_template, jsonify
 import cv2
 import numpy as np
 import pickle
 from cvzone.HandTrackingModule import HandDetector
-from cvzone.FaceDetectionModule import FaceDetector
 
 app = Flask(__name__, template_folder='../templates')
 
@@ -18,9 +17,7 @@ gesture_history = []
 
 cap = cv2.VideoCapture(0)
 cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
-
-hand_detector = HandDetector(detectionCon=0.8, maxHands=2)
-face_detector = FaceDetector(minDetectionCon=0.8)
+hand_detector = HandDetector(detectionCon=0.8, maxHands=1)
 
 def generate_frames():
     global current_gesture, current_confidence, gesture_history
@@ -29,27 +26,43 @@ def generate_frames():
         if not success:
             break
         frame = cv2.flip(frame, 1)
-        hands, frame = hand_detector.findHands(frame, flipType=False, draw=True, color=(180, 120, 60))
-        # frame, bboxs = face_detector.findFaces(frame)
+        hands, frame = hand_detector.findHands(frame, flipType=False, draw=True)
+
         if hands:
             for hand in hands:
-                lm = np.array(hand["lmList"])
-                base = lm[0]
-                lm_normalized = lm - base
-                scale = np.max(np.abs(lm_normalized)) + 1e-6
-                lm_normalized = lm_normalized / scale
-                landmarks = lm_normalized.flatten()
-                prediction = model.predict([landmarks])[0]
-                current_confidence = model.predict_proba([landmarks])[0].max() * 100
-                current_gesture = gestures[prediction]
-                if len(gesture_history) == 0 or gesture_history[-1] != current_gesture:
-                    if current_confidence > 70:
-                        gesture_history.append(current_gesture)
-                        if len(gesture_history) > 5:
-                            gesture_history.pop(0)
+                # Gambar landmark titik-titik tangan warna biru soft
+                for lm in hand["lmList"]:
+                    cx, cy = lm[0], lm[1]
+                    cv2.circle(frame, (cx, cy), 5, (220, 160, 80), cv2.FILLED)
+                # Kotak satu-satunya, warna biru soft
+                x, y, w, h = hand['bbox']
+                cv2.rectangle(frame, (x-10, y-10), (x+w+10, y+h+10), (220, 160, 80), 2)
+                # Label Left/Right warna biru soft
+                hand_type = hand['type']
+                cv2.putText(frame, hand_type, (x-10, y-20),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.7, (220, 160, 80), 2)
+
+            hand = hands[0]
+            lm = np.array(hand["lmList"])
+            base = lm[0]
+            lm_normalized = lm - base
+            scale = np.max(np.abs(lm_normalized)) + 1e-6
+            lm_normalized = lm_normalized / scale
+            landmarks = lm_normalized.flatten()
+
+            prediction = model.predict([landmarks])[0]
+            current_confidence = model.predict_proba([landmarks])[0].max() * 100
+            current_gesture = gestures[prediction]
+
+            if len(gesture_history) == 0 or gesture_history[-1] != current_gesture:
+                if current_confidence > 70:
+                    gesture_history.append(current_gesture)
+                    if len(gesture_history) > 5:
+                        gesture_history.pop(0)
         else:
             current_gesture = ""
             current_confidence = 0.0
+
         ret, buffer = cv2.imencode('.jpg', frame)
         frame_bytes = buffer.tobytes()
         yield (b'--frame\r\nContent-Type: image/jpeg\r\n\r\n' + frame_bytes + b'\r\n')
